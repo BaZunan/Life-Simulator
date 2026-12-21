@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="命运随机抽取：随机决定国家、社会阶层与性别，生成你的人生开局评价。">
+<title>命运随机抽取 · 人生开局模拟器</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#141f32;--card:#1b2940;--line:#30415b;--text:#f3f6fc;--muted:#a8b5c9;--accent:#f2b84b;--accent2:#ffda83}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#1b3150 0,#0b1220 58%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;padding:24px 14px 40px}
+.wrap{max-width:760px;margin:auto}
+header{text-align:center;margin:8px 0 22px}
+h1{font-size:clamp(26px,6vw,38px);margin:0 0 8px;letter-spacing:1px}
+header p{color:var(--muted);margin:0;font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:17px}
+.step{border:1px solid var(--line);background:#111c2d;border-radius:14px;padding:12px 5px;text-align:center;color:var(--muted)}
+.step.active{border:2px solid var(--accent);background:#342b1d;color:var(--text)}
+.step .emoji{font-size:23px}.step b{display:block;font-size:14px;margin-top:4px}
+.prompt{text-align:center;font-weight:700;margin:16px 0 12px}
+.display{border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#17243a,#101a2b);padding:30px 14px 24px;text-align:center;min-height:185px;display:flex;flex-direction:column;justify-content:center;align-items:center;box-shadow:0 15px 35px #0003}
+.sub,.status{font-size:12px;color:var(--muted)}
+.rolling{font-size:clamp(34px,9vw,54px);font-weight:900;letter-spacing:2px;color:var(--accent2);margin:15px 0;overflow-wrap:anywhere;text-shadow:0 0 24px #f2b84b35}
+.rolling.animate{animation:pulse .14s ease}
+@keyframes pulse{0%{transform:scale(.86);opacity:.55}100%{transform:scale(1);opacity:1}}
+button{border:0;border-radius:13px;padding:14px 16px;font-size:15px;font-weight:800;cursor:pointer;transition:transform .12s,opacity .12s}
+button:active{transform:scale(.985)}
+button:disabled{opacity:.42;cursor:not-allowed}
+.primary{width:100%;margin:14px 0;background:linear-gradient(110deg,#f2b84b,#ffda83);color:#261b08;box-shadow:0 8px 22px #f2b84b26}
+.section{background:#111c2d;border:1px solid var(--line);border-radius:16px;padding:15px;margin-top:14px}
+.section-title{font-weight:800;font-size:14px;margin-bottom:11px}
+.prob-label{font-size:12px;color:var(--muted);margin-bottom:10px}
+.prob-row{margin:10px 0}.prob-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;gap:10px}.bar{height:8px;border-radius:10px;background:#30415b;overflow:hidden}.bar>div{height:100%;background:linear-gradient(90deg,#d99532,#ffda83);border-radius:10px}
+.records{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.record{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 4px;text-align:center;min-width:0}
+.record small{color:var(--muted);font-size:11px}.answer{font-size:14px;font-weight:800;color:var(--accent2);margin-top:8px;overflow-wrap:anywhere}
+.final{margin-top:16px;border:1px solid #a77b31;border-radius:19px;padding:17px;background:linear-gradient(145deg,#30291f,#182338);box-shadow:0 12px 30px #0003}
+.hidden{display:none!important}
+.final-top{text-align:center}.final-top .kicker{font-size:13px;color:var(--accent2);font-weight:800}
+.grade{font-size:clamp(27px,7vw,38px);font-weight:950;margin:9px 0 5px}
+.grade-desc{font-size:14px;color:#e5d5b6}
+.prob-box{margin-top:17px;border:1px solid #8c713e;border-radius:13px;padding:13px;text-align:center;background:#171f2b}
+.prob{font-size:clamp(24px,6vw,32px);font-weight:900;color:var(--accent2);overflow-wrap:anywhere;margin:5px 0}
+.odds{font-size:11px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.stat{background:#111c2d;border:1px solid var(--line);border-radius:11px;padding:10px 3px;text-align:center}
+.stat small{display:block;color:var(--muted);font-size:11px}.stat b{display:block;margin-top:6px;font-size:13px}
+.analysis{margin-top:13px;padding:13px;background:#111c2d;border:1px solid var(--line);border-radius:12px;font-size:13px;line-height:1.8}
+.secondary{width:100%;margin-top:14px;background:#18263b;color:var(--text);border:1px solid var(--line)}
+.note{text-align:center;color:var(--muted);font-size:11px;line-height:1.7;margin:15px 5px}
+footer{text-align:center;color:#718098;font-size:11px;margin-top:24px}
+@media(min-width:600px){body{padding-top:35px}.display{min-height:205px}.section{padding:18px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+<h1>🎰 命运随机抽取</h1>
+<p>随机决定你的出生国家、社会阶层与性别</p>
+</header>
+<div class="steps">
+<div class="step active" data-step="0"><div class="emoji">🌍</div><b>第一轮 · 国家</b></div>
+<div class="step" data-step="1"><div class="emoji">🏛️</div><b>第二轮 · 阶层</b></div>
+<div class="step" data-step="2"><div class="emoji">👤</div><b>第三轮 · 性别</b></div>
+</div>
+<div class="prompt" id="prompt">第一轮：随机决定出生国家</div>
+<section class="display" aria-live="polite">
+<div class="sub" id="sub">命运正在等待你的选择</div>
+<div class="rolling" id="word">准备开始</div>
+<div class="status" id="status">点击下方按钮开始抽取</div>
+</section>
+<button class="primary" id="go">🌍 开始抽取国家</button>
+<section class="section">
+<div class="section-title">📊 当前抽取概率</div>
+<div class="prob-label" id="prob-label">等待抽取</div>
+<div id="prob-list">抽取国家后，将根据该国模拟人口结构计算后续概率。</div>
+</section>
+<section class="section">
+<div class="section-title">📜 已抽取结果</div>
+<div class="records">
+<div class="record"><small>国家</small><div class="answer" id="country">待抽取</div></div>
+<div class="record"><small>社会阶层</small><div class="answer" id="class">待抽取</div></div>
+<div class="record"><small>性别</small><div class="answer" id="gender">待抽取</div></div>
+</div>
+</section>
+<section class="final hidden" id="final">
+<div class="final-top">
+<div class="kicker">🏆 你的人生开局评价</div>
+<div class="grade" id="grade"></div>
+<div class="grade-desc" id="grade-desc"></div>
+</div>
+<div class="prob-box">
+<div class="kicker">🎯 完整身份组合综合概率</div>
+<div class="prob" id="combined"></div>
+<div class="odds" id="odds"></div>
+</div>
+<div class="stats">
+<div class="stat"><small>国家概率</small><b id="pc"></b></div>
+<div class="stat"><small>阶层条件概率</small><b id="pt"></b></div>
+<div class="stat"><small>性别条件概率</small><b id="pg"></b></div>
+</div>
+<div class="analysis"><b>📝 人生开局分析</b><div id="analysis" style="margin-top:6px"></div></div>
+</section>
+<button class="secondary" id="restart">↻ 立即重新开始新的人生</button>
+<p class="note">说明：国家采用等概率抽取；阶层和性别采用简化的条件概率模型。评价仅为娱乐性模拟，不代表个人真实命运或生活质量。人口比例及阶层权重并非实时官方统计数据。</p>
+<footer>命运随机抽取 · 人生开局模拟器</footer>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const countries=`阿富汗|阿尔巴尼亚|阿尔及利亚|安道尔|安哥拉|安提瓜和巴布达|阿根廷|亚美尼亚|澳大利亚|奥地利|阿塞拜疆|巴哈马|巴林|孟加拉国|巴巴多斯|白俄罗斯|比利时|伯利兹|贝宁|不丹|玻利维亚|波斯尼亚和黑塞哥维那|博茨瓦纳|巴西|文莱|保加利亚|布基纳法索|布隆迪|佛得角|柬埔寨|喀麦隆|加拿大|中非共和国|乍得|智利|中国|哥伦比亚|科摩罗|刚果共和国|哥斯达黎加|科特迪瓦|克罗地亚|古巴|塞浦路斯|捷克|朝鲜|刚果民主共和国|丹麦|吉布提|多米尼克|多米尼加共和国|厄瓜多尔|埃及|萨尔瓦多|赤道几内亚|厄立特里亚|爱沙尼亚|斯威士兰|埃塞俄比亚|斐济|芬兰|法国|加蓬|冈比亚|格鲁吉亚|德国|加纳|希腊|格林纳达|危地马拉|几内亚|几内亚比绍|圭亚那|海地|洪都拉斯|匈牙利|冰岛|印度|印度尼西亚|伊朗|伊拉克|爱尔兰|以色列|意大利|牙买加|日本|约旦|哈萨克斯坦|肯尼亚|基里巴斯|科威特|吉尔吉斯斯坦|老挝|拉脱维亚|黎巴嫩|莱索托|利比里亚|利比亚|列支敦士登|立陶宛|卢森堡|马达加斯加|马拉维|马来西亚|马尔代夫|马里|马耳他|马绍尔群岛|毛里塔尼亚|毛里求斯|墨西哥|密克罗尼西亚联邦|摩尔多瓦|摩纳哥|蒙古国|黑山|摩洛哥|莫桑比克|缅甸|纳米比亚|瑙鲁|尼泊尔|荷兰|新西兰|尼加拉瓜|尼日尔|尼日利亚|北马其顿|挪威|阿曼|巴基斯坦|帕劳|巴勒斯坦|巴拿马|巴布亚新几内亚|巴拉圭|秘鲁|菲律宾|波兰|葡萄牙|卡塔尔|韩国|罗马尼亚|俄罗斯|卢旺达|圣基茨和尼维斯|圣卢西亚|圣文森特和格林纳丁斯|萨摩亚|圣马力诺|圣多美和普林西比|沙特阿拉伯|塞内加尔|塞尔维亚|塞舌尔|塞拉利昂|新加坡|斯洛伐克|斯洛文尼亚|所罗门群岛|索马里|南非|南苏丹|西班牙|斯里兰卡|苏丹|苏里南|瑞典|瑞士|叙利亚|塔吉克斯坦|坦桑尼亚|泰国|东帝汶|多哥|汤加|特立尼达和多巴哥|突尼斯|土耳其|土库曼斯坦|图瓦卢|乌干达|乌克兰|阿联酋|英国|美国|乌拉圭|乌兹别克斯坦|瓦努阿图|梵蒂冈|委内瑞拉|越南|也门|赞比亚|津巴布韦`.split('|');
+const groups={
+high:`澳大利亚|奥地利|比利时|加拿大|丹麦|芬兰|法国|德国|冰岛|爱尔兰|以色列|意大利|日本|韩国|卢森堡|荷兰|新西兰|挪威|新加坡|西班牙|瑞典|瑞士|英国|美国|卡塔尔|科威特|阿联酋|文莱|摩纳哥|列支敦士登|圣马力诺`,
+upper:`阿根廷|巴哈马|巴巴多斯|巴西|智利|中国|哥斯达黎加|克罗地亚|塞浦路斯|捷克|爱沙尼亚|希腊|匈牙利|哈萨克斯坦|拉脱维亚|立陶宛|马来西亚|马尔代夫|毛里求斯|墨西哥|黑山|阿曼|巴拿马|波兰|葡萄牙|罗马尼亚|沙特阿拉伯|塞舌尔|斯洛伐克|斯洛文尼亚|土耳其|乌拉圭`,
+lower:`阿尔及利亚|亚美尼亚|阿塞拜疆|孟加拉国|不丹|玻利维亚|博茨瓦纳|柬埔寨|哥伦比亚|多米尼加共和国|厄瓜多尔|埃及|萨尔瓦多|格鲁吉亚|加纳|危地马拉|印度|印度尼西亚|伊朗|伊拉克|牙买加|约旦|肯尼亚|吉尔吉斯斯坦|老挝|黎巴嫩|蒙古国|摩洛哥|纳米比亚|尼泊尔|尼加拉瓜|尼日利亚|巴基斯坦|巴拉圭|秘鲁|菲律宾|斯里兰卡|泰国|突尼斯|乌克兰|越南|南非`,
+low:`阿富汗|安哥拉|贝宁|布基纳法索|布隆迪|中非共和国|乍得|科摩罗|刚果共和国|刚果民主共和国|吉布提|厄立特里亚|埃塞俄比亚|冈比亚|几内亚|几内亚比绍|海地|莱索托|利比里亚|马达加斯加|马拉维|马里|毛里塔尼亚|莫桑比克|缅甸|尼日尔|卢旺达|塞内加尔|塞拉利昂|索马里|南苏丹|苏丹|叙利亚|坦桑尼亚|多哥|乌干达|也门|赞比亚|津巴布韦`
+};
+const countryGroup={};Object.keys(groups).forEach(k=>groups[k].split('|').forEach(c=>countryGroup[c]=k));
+const profiles={high:[5,25,45,20,5],upper:[12,38,35,12,3],lower:[25,42,24,7,2],low:[43,38,15,3,1]};
+const tiers=['贫困阶层','工薪阶层','中产阶层','富裕阶层','上层阶层'];
+const maleData={'中国':51.1,'印度':51.5,'巴基斯坦':51.5,'孟加拉国':50.8,'沙特阿拉伯':57,'阿联酋':69,'卡塔尔':72,'科威特':61,'尼泊尔':51,'伊朗':50.5,'印度尼西亚':50.3,'菲律宾':50,'越南':49.8,'日本':48.7,'韩国':49.9,'泰国':49.2,'澳大利亚':49.9,'美国':49.5,'加拿大':49.6,'英国':49.4,'法国':48.5,'德国':49.3,'意大利':48.7,'西班牙':49,'葡萄牙':47.8,'俄罗斯':46.5,'乌克兰':46,'白俄罗斯':46.5,'拉脱维亚':46,'立陶宛':46.5,'爱沙尼亚':47,'波兰':48.5,'瑞典':50.2,'挪威':50.4,'芬兰':49.4,'丹麦':50.1,'巴西':49.2,'阿根廷':48.5,'墨西哥':49.5,'智利':49.5,'南非':49.2,'尼日利亚':50.5,'埃及':50.5,'摩洛哥':49.5,'肯尼亚':49.5,'埃塞俄比亚':49.5,'刚果民主共和国':49.8,'阿富汗':51.5};
+const group=c=>countryGroup[c]||'upper',weights=c=>profiles[group(c)],male=c=>maleData[c]??50;
+const fmt=n=>n.toFixed(2)+'%';
+let stage=0,results=[],busy=false,runId=0;
+function pick(items,w){let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<items.length;i++){r-=w[i];if(r<0)return items[i]}return items.at(-1)}
+function probability(){
+ let label='',items=[];
+ if(stage===0){label='所有国家等概率抽取';items=[['任意一个国家',100/countries.length]]}
+ if(stage===1){label=results[0]+' · 阶层模拟概率';weights(results[0]).forEach((v,i)=>items.push([tiers[i],v]))}
+ if(stage===2){label=results[0]+' · 性别模拟概率';items=[['男性',male(results[0])],['女性',100-male(results[0])]]}
+ if(stage===3)label='三轮抽取完成';
+ $('prob-label').textContent=label;$('prob-list').replaceChildren();
+ items.forEach(([name,p])=>{const row=document.createElement('div');row.className='prob-row';const head=document.createElement('div');head.className='prob-head';const a=document.createElement('span');a.textContent=name;const b=document.createElement('b');b.textContent=fmt(p);head.append(a,b);const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('div');fill.style.width=Math.min(100,p)+'%';bar.append(fill);row.append(head,bar);$('prob-list').append(row)})
+}
+function update(){
+ document.querySelectorAll('.step').forEach((e,i)=>e.classList.toggle('active',i===stage));
+ $('prompt').textContent=['第一轮：随机决定出生国家','第二轮：根据国家经济结构决定阶层','第三轮：根据国家男女比例决定性别'][stage]||'🎉 命运抽取完成';
+ $('sub').textContent=['从全球国家名单中随机抽取','根据国家阶层模拟权重抽取','根据国家男女比例加权抽取'][stage]||'你的人生身份已经揭晓';
+ $('go').textContent=['🌍 开始抽取国家','🏛️ 开始抽取阶层','👤 开始抽取性别'][stage]||'抽取完成';
+ $('go').disabled=busy||stage>=3;$('status').textContent=busy?'正在跳动抽取…':stage===3?'三轮抽取已完成':'点击按钮开始抽取';probability()
+}
+function record(){['country','class','gender'].forEach((id,i)=>$(id).textContent=results[i]||'待抽取')}
+function evaluate(){
+ const c=results[0],t=results[1],g=results[2],p=weights(c),tp=p[tiers.indexOf(t)],gp=g==='男性'?male(c):100-male(c),cp=100/countries.length;
+ const combined=(1/countries.length)*(tp/100)*(gp/100);
+ $('combined').textContent=combined.toLocaleString('en-US',{maximumSignificantDigits:5})+'%';
+ $('odds').textContent='约每 '+Math.round(1/combined).toLocaleString('en-US')+' 次完整抽取出现一次';
+ $('pc').textContent=fmt(cp);$('pt').textContent=fmt(tp);$('pg').textContent=fmt(gp);
+ const score=({high:4,upper:3,lower:2,low:1})[group(c)]+tiers.indexOf(t);
+ let grade,desc,reason;
+ if(score>=7){grade='🔥 天胡开局';desc='出生条件非常优越！';reason='你出生在较高发展水平的国家，且拥有富裕或上层阶层条件，整体初始资源优势突出。'}
+ else if(score===6){grade='👑 人生赢家';desc='相当优秀的人生起点！';reason='国家发展水平和家庭阶层都提供了较好的资源与机会。'}
+ else if(score===5){grade='💎 优质开局';desc='拥有不错的起跑线。';reason='你的出生环境或家庭条件至少有一项比较突出。'}
+ else if(score===4){grade='🌟 小康开局';desc='整体条件比较舒适。';reason='你有一定的生活资源和发展空间，但仍需要努力争取更好的机会。'}
+ else if(score===3){grade='🙂 普通开局';desc='平凡但有希望的人生。';reason='你的初始条件处于中间或略低水平，未来仍有很多改变的可能。'}
+ else if(score===2){grade='🌧️ 艰难开局';desc='人生起点面临一些挑战。';reason='出生环境或家庭资源相对有限，教育、医疗和经济机会可能需要更多努力争取。'}
+ else{grade='💀 天崩开局';desc='极具挑战性的出生条件。';reason='你出生在资源相对匮乏的环境和较低的家庭阶层，起步阶段可能面临更多困难。'}
+ $('grade').textContent=grade;$('grade-desc').textContent=desc;
+ $('analysis').textContent=reason+' 你抽中的是'+c+'、'+t+'、'+g+'。性别概率仅用于综合抽取概率，不影响人生评价分数。';
+ $('final').classList.remove('hidden')
+}
+function draw(){
+ if(busy||stage>=3)return;
+ busy=true;const id=runId,s=stage,arr=[countries,tiers,['男性','女性']][s];let chosen;
+ if(s===0)chosen=countries[Math.floor(Math.random()*countries.length)];
+ if(s===1)chosen=pick(tiers,weights(results[0]));
+ if(s===2){const m=male(results[0]);chosen=pick(['男性','女性'],[m,100-m])}
+ update();const start=performance.now(),duration=s===0?4500:3500;let last=-1;
+ function frame(now){
+  if(id!==runId)return;
+  const t=Math.min(1,(now-start)/duration),interval=35+Math.pow(t,3)*245,tick=Math.floor((now-start)/interval);
+  if(tick!==last&&t<1){last=tick;$('word').textContent=arr[Math.floor(Math.random()*arr.length)];$('word').classList.remove('animate');void $('word').offsetWidth;$('word').classList.add('animate')}
+  if(t<1){requestAnimationFrame(frame);return}
+  $('word').textContent=chosen;$('word').classList.remove('animate');results[s]=chosen;stage=s+1;busy=false;record();if(stage===3)evaluate();update()
+ }
+ requestAnimationFrame(frame)
+}
+$('go').addEventListener('click',draw);
+$('restart').addEventListener('click',()=>{
+ runId++;busy=false;stage=0;results=[];['country','class','gender'].forEach(id=>$(id).textContent='待抽取');$('final').classList.add('hidden');$('word').textContent='准备开始';$('word').classList.remove('animate');update();$('status').textContent='已重置，可以开始新的人生'
+});
+update();
+})();
+</script>
+</body>
+</html>
